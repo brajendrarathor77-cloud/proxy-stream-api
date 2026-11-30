@@ -6,7 +6,22 @@ app = FastAPI()
 
 
 @app.get("/get-video")
-def get_video(url: str):
+def get_video(
+    batch_id: str,
+    subject_id: str,
+    schedule_id: str,
+    program_id: str = "",
+    typeId: str = "1234567",
+    video_type: str = "new",
+    play_type: str = "Lecture",
+):
+  # Target URL khud construct karein
+  target_url = (
+      f"https://vidcloud.eu.org/play.php?batch_id={batch_id}&program_id={program_id}"
+      f"&subject_id={subject_id}&video_id={schedule_id}&typeId={typeId}"
+      f"&video_type={video_type}&play_type={play_type}"
+  )
+
   headers = {
       "User-Agent": (
           "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like"
@@ -15,14 +30,12 @@ def get_video(url: str):
   }
 
   try:
-    # User dwara bheja gaya URL fetch karein
-    response = requests.get(url, headers=headers)
+    response = requests.get(target_url, headers=headers)
     if response.status_code != 200:
       raise HTTPException(
           status_code=400, detail="Target website load nahi ho payi."
       )
 
-    # BeautifulSoup se HTML parse karein
     soup = BeautifulSoup(response.text, "html.parser")
     enc_input = soup.find("input", {"id": "enc_video_url"})
 
