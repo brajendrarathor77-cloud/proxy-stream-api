@@ -1,14 +1,14 @@
 {
-  "builds": [
+  "renders": [
     {
-      "src": "app.py",
+      "source": "main.py",
       "use": "@vercel/python"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "app.py"
+      "dest": "main.py"
     }
   ]
 }
