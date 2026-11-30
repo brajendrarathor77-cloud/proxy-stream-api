@@ -6,14 +6,7 @@ app = FastAPI()
 
 
 @app.get("/get-video")
-def get_video(batch_id: str, subject_id: str, schedule_id: str):
-  # Aapke bataye hue format ke mutabiq Vidcloud URL automatic banega
-  vidcloud_url = (
-      f"http://vidcloud.eu.org/play.php?batch_id={batch_id}"
-      f"&subject_id={subject_id}&video_id={schedule_id}"
-      "&typeId=1234567&video_type=new&play_type=Lecture"
-  )
-
+def get_video(url: str):
   headers = {
       "User-Agent": (
           "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like"
@@ -22,13 +15,14 @@ def get_video(batch_id: str, subject_id: str, schedule_id: str):
   }
 
   try:
-    response = requests.get(vidcloud_url, headers=headers, timeout=15)
+    # User dwara bheja gaya URL fetch karein
+    response = requests.get(url, headers=headers)
     if response.status_code != 200:
       raise HTTPException(
-          status_code=500, detail="Failed to fetch from vidcloud"
+          status_code=400, detail="Target website load nahi ho payi."
       )
 
-    # BeautifulSoup se HTML parse karke enc_video_url nikalna
+    # BeautifulSoup se HTML parse karein
     soup = BeautifulSoup(response.text, "html.parser")
     enc_input = soup.find("input", {"id": "enc_video_url"})
 
@@ -36,7 +30,8 @@ def get_video(batch_id: str, subject_id: str, schedule_id: str):
       return {"success": True, "enc_video_url": enc_input.get("value")}
     else:
       raise HTTPException(
-          status_code=404, detail="Encrypted video URL not found"
+          status_code=404, detail="Encrypted video URL nahi mila page par."
       )
+
   except Exception as e:
     raise HTTPException(status_code=500, detail=str(e))
