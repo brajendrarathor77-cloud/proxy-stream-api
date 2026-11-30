@@ -8,7 +8,7 @@ app = FastAPI()
 @app.get("/get-url")
 def get_video_url(batch_id: str, subject_id: str, video_id: str):
   # 1. Aapke parameters se vidcloud ka URL banana
-  target_url = f"https://vidcloud.eu.org/play.php?batch_id={batch_id}&program_id=&subject_id={subject_id}&topic_id=&video_id={video_id}&typeId=1234567&video_type=new&play_type=Lecture"
+  target_url = f"http://vidcloud.eu.org/play.php?batch_id=698ad3519549b300a5e1cc6a&program_id=&subject_id=69b56a34e90793e4f312def2&video_id=6a4fcb24814153a332c34f98&typeId=1234567&video_type=new&play_type=Lecture"
 
   headers = {
       "User-Agent": (
