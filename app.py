@@ -7,10 +7,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-  return jsonify({
-      "status": "online",
-      "message": "Video API is running! Use /get-video?batchId=...&subjectId=...&scheduleId=...",
-  })
+  return jsonify({"status": "online", "message": "API is running!"})
 
 
 @app.route("/get-video", methods=["GET"])
@@ -20,24 +17,32 @@ def get_video_url():
   schedule_id = request.args.get("scheduleId")
 
   if not batch_id or not subject_id or not schedule_id:
-    return (
-        jsonify({"error": "Missing parameters (batchId, subjectId, scheduleId)"}),
-        400,
-    )
+    return jsonify({"error": "Missing parameters"}), 400
 
-  # Jaise aapne bataya, wahi exact parameter structure rakha hai
   vidcloud_url = f"http://vidcloud.eu.org/play.php?batch_id={batch_id}&program_id=&subject_id={subject_id}&video_id={schedule_id}&typeId=1234567&video_type=new&play_type=Lecture"
+
+  # Ek session create karein taaki cookies maintain rahein
+  session = requests.Session()
 
   headers = {
       "User-Agent": (
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,"
-          " like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          " like Gecko) Chrome/122.0.0.0 Safari/537.36"
       ),
+      "Accept": (
+          "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"
+      ),
+      "Accept-Language": "en-US,en;q=0.9",
       "Referer": "http://vidcloud.eu.org/",
+      "Connection": "keep-alive",
   }
 
   try:
-    response = requests.get(vidcloud_url, headers=headers, timeout=15)
+    # Pehle main domain par hit karke session cookie generate karein
+    session.get("http://vidcloud.eu.org/", headers=headers, timeout=10)
+
+    # Ab actual play URL par request bhejein
+    response = session.get(vidcloud_url, headers=headers, timeout=15)
     soup = BeautifulSoup(response.text, "html.parser")
 
     enc_input = soup.find("input", {"id": "enc_video_url"})
@@ -52,7 +57,16 @@ def get_video_url():
           jsonify({
               "status": "error",
               "message": (
-                  "Encrypted URL tag not found on page. Cloud server IP might"
-                  " be restricted by target site."
+                  "Target site is blocking Render cloud IP or returned"
+                  " protection page."
               ),
-              "html_sample": response.text[
+          }),
+          403,
+      )
+
+  except Exception as e:
+    return jsonify({"status": "error", "message": str(e)}), 500
+
+
+if __name__ == "__main__":
+  app.run(host="0.0.0.0", port=5000)
