@@ -5,6 +5,13 @@ import requests
 app = Flask(__name__)
 
 
+@app.route("/", methods=["GET"])
+def home():
+  return jsonify(
+      {"status": "active", "message": "Video API is running successfully!"}
+  )
+
+
 @app.route("/get-video", methods=["GET"])
 def get_video_url():
   batch_id = request.args.get("batchId")
@@ -21,9 +28,10 @@ def get_video_url():
 
   headers = {
       "User-Agent": (
-          "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko)"
-          " Chrome/120.0.0.0 Mobile Safari/537.36"
-      )
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,"
+          " like Gecko) Chrome/122.0.0.0 Safari/537.36"
+      ),
+      "Accept-Language": "en-US,en;q=0.9",
   }
 
   try:
