@@ -7,7 +7,6 @@ app = Flask(__name__)
 
 @app.route("/get-video", methods=["GET"])
 def get_video_url():
-  # URL se parameters capture karein
   batch_id = request.args.get("batchId")
   subject_id = request.args.get("subjectId")
   schedule_id = request.args.get("scheduleId")
@@ -18,7 +17,6 @@ def get_video_url():
         400,
     )
 
-  # Vidcloud URL banana
   vidcloud_url = f"http://vidcloud.eu.org/play.php?batch_id={batch_id}&program_id=&subject_id={subject_id}&video_id={schedule_id}&typeId=1234567&video_type=new&play_type=Lecture"
 
   headers = {
@@ -31,8 +29,6 @@ def get_video_url():
   try:
     response = requests.get(vidcloud_url, headers=headers, timeout=10)
     soup = BeautifulSoup(response.text, "html.parser")
-
-    # Encrypted video URL dhoondhna
     enc_input = soup.find("input", {"id": "enc_video_url"})
 
     if enc_input and enc_input.get("value"):
@@ -51,7 +47,3 @@ def get_video_url():
 
   except Exception as e:
     return jsonify({"status": "error", "message": str(e)}), 500
-
-
-if __name__ == "__main__":
-  app.run(host="0.0.0.0", port=5000, debug=True)
