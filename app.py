@@ -5,18 +5,29 @@ import requests
 app = Flask(__name__)
 
 
+@app.route("/", methods=["GET"])
+def home():
+  return jsonify(
+      {"status": "running", "usage": "Use /get-video?batchId=...&subjectId=...&scheduleId=..."}
+  )
+
+
 @app.route("/get-video", methods=["GET"])
 def get_video_url():
+  # Frontend / URL se parameters lena
   batch_id = request.args.get("batchId")
   subject_id = request.args.get("subjectId")
   schedule_id = request.args.get("scheduleId")
 
   if not batch_id or not subject_id or not schedule_id:
     return (
-        jsonify({"error": "Missing parameters (batchId, subjectId, scheduleId)"}),
+        jsonify({
+            "error": "Missing parameters! Please provide batchId, subjectId, and scheduleId."
+        }),
         400,
     )
 
+  # Jo exact URL format aapne bataya, wahi yahan banega
   vidcloud_url = f"http://vidcloud.eu.org/play.php?batch_id={batch_id}&program_id=&subject_id={subject_id}&video_id={schedule_id}&typeId=1234567&video_type=new&play_type=Lecture"
 
   headers = {
@@ -29,6 +40,8 @@ def get_video_url():
   try:
     response = requests.get(vidcloud_url, headers=headers, timeout=10)
     soup = BeautifulSoup(response.text, "html.parser")
+
+    # Encrypted URL input tag se nikalna
     enc_input = soup.find("input", {"id": "enc_video_url"})
 
     if enc_input and enc_input.get("value"):
@@ -40,7 +53,7 @@ def get_video_url():
       return (
           jsonify({
               "status": "error",
-              "message": "Encrypted URL tag not found on page",
+              "message": "Encrypted video URL tag not found on Vidcloud page",
           }),
           404,
       )
@@ -49,6 +62,5 @@ def get_video_url():
     return jsonify({"status": "error", "message": str(e)}), 500
 
 
-# Vercel ke liye app.run ki zaroorat nahi hoti, par local testing ke liye rakh sakte hain
 if __name__ == "__main__":
   app.run(host="0.0.0.0", port=5000)
