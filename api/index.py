@@ -1,19 +1,27 @@
-from flask import Flask, jsonify
-import requests
+from flask import Flask, jsonify, request
+import cloudscraper
 from bs4 import BeautifulSoup
 
 app = Flask(__name__)
 
 @app.route('/')
 def get_encrypted_url():
-    target_url = "http://vidcloud.eu.org/play.php?batch_id=698ad3519549b300a5e1cc6a&program_id=&subject_id=69b56a34e90793e4f312def2&video_id=6a4fcb24814153a332c34f98&typeId=1234567&video_type=new&play_type=Lecture"
+    # Default URL agar query mein na diya ho
+    default_url = "http://vidcloud.eu.org/play.php?batch_id=698ad3519549b300a5e1cc6a&program_id=&subject_id=69b56a34e90793e4f312def2&video_id=6a4fcb24814153a332c34f98&typeId=1234567&video_type=new&play_type=Lecture"
+    
+    target_url = request.args.get('url', default_url)
 
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36"
-    }
+    # Cloudscraper instance jo browser jaisa behave karta hai
+    scraper = cloudscraper.create_scraper(
+        browser={
+            'browser': 'chrome',
+            'platform': 'android',
+            'mobile': True
+        }
+    )
 
     try:
-        response = requests.get(target_url, headers=headers)
+        response = scraper.get(target_url)
         
         if response.status_code == 200:
             soup = BeautifulSoup(response.text, 'html.parser')
@@ -32,8 +40,8 @@ def get_encrypted_url():
         else:
             return jsonify({
                 "status": "error",
-                "message": f"Failed to load page. Status code: {response.status_code}"
-            }), 500
+                "message": f"Blocked by server. Status code: {response.status_code}"
+            }), response.status_code
 
     except Exception as e:
         return jsonify({
